@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wallet Companion</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section id="lockScreen" class="lock-screen" aria-label="Wallet lock screen">
+    <header class="lock-brand">
+      <span class="lock-brand-word">Vcwallet</span>
+      <button id="lockHelp" class="lock-help" type="button" aria-label="Password help">?</button>
+    </header>
+    <div class="lock-content">
+      <img class="lock-ghost" src="icons/icon128.png" alt="Wallet icon">
+      <div class="lock-copy">
+        <h1>Enter your password</h1>
+        <p>Unlock your local wallet view</p>
+      </div>
+      <form id="unlockForm" class="unlock-form">
+        <label class="sr-only" for="unlockUsername">Username</label>
+        <input id="unlockUsername" type="text" placeholder="Username" autocomplete="username" spellcheck="false" maxlength="20">
+        <label class="sr-only" for="unlockPassword">Password</label>
+        <input id="unlockPassword" type="password" placeholder="Password" autocomplete="current-password" spellcheck="false">
+        <div id="unlockError" class="unlock-error" role="status" aria-live="polite"></div>
+        <button class="unlock-button" type="submit">Unlock</button>
+      </form>
+      <button id="createAccountBtn" class="create-account-button" type="button">Create account</button>
+      <button id="forgotPassword" class="forgot-password" type="button">Forgot password? Use recovery phrase</button><button id="restoreWalletBtn" class="forgot-password restore-wallet-link" type="button">Restore wallet on this device</button>
+      <span class="local-lock-mark">LOCAL</span>
+    </div>
+    <div id="createAccountPanel" class="create-account-panel" hidden>
+      <div class="create-account-card">
+        <button id="closeCreateAccount" class="create-close" type="button" aria-label="Close">×</button>
+        <h2>Create account</h2>
+        <p>Create a password, then save and confirm your 24-word recovery phrase.</p>
+        <form id="createAccountForm" class="create-form">
+          <input id="newAccountUsername" type="text" placeholder="Username" autocomplete="username" spellcheck="false" maxlength="20">
+          <input id="newAccountPassword" type="password" placeholder="Create password" autocomplete="new-password" spellcheck="false">
+          <input id="confirmAccountPassword" type="password" placeholder="Confirm password" autocomplete="new-password" spellcheck="false">
+          <div id="createAccountError" class="unlock-error" role="status" aria-live="polite"></div>
+          <button class="unlock-button" type="submit">Continue to recovery phrase</button>
+        </form>
+        <div id="createSeedStep" class="seed-step" tabindex="-1" hidden>
+          <div class="seed-warning"><strong>Save these 24 separate words offline</strong><span>This phrase restores the same wallet and funds even if Vcwallet is reinstalled. Never share it.</span></div>
+          <div id="createSeedWords" class="seed-grid" aria-label="Recovery phrase"></div>
+          <label class="seed-saved-check"><input id="createSeedSaved" type="checkbox"> <span>I saved all 24 words in order.</span></label>
+          <div id="createSeedConfirmFields" class="seed-confirm-fields"></div>
+          <div id="createSeedError" class="unlock-error" role="status"></div>
+          <div class="seed-actions">
+            <button id="confirmCreateSeed" class="unlock-button" type="button">Finish account</button>
+            <button id="backCreateSeed" class="seed-back" type="button">Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="recoveryPanel" class="create-account-panel" hidden>
+      <div class="create-account-card recovery-card">
+        <button id="closeRecoveryPanel" class="create-close" type="button" aria-label="Close">×</button>
+        <h2>Recover wallet</h2>
+        <p>Use your 24-word Vcwallet recovery phrase to restore the same Litecoin address. Choose a new password for this device.</p>
+        <form id="recoveryForm" class="create-form">
+          <input id="recoveryUsername" type="text" placeholder="Username" autocomplete="username" spellcheck="false" maxlength="20">
+          <textarea id="recoveryPhraseInput" class="seed-textarea" placeholder="Enter 24 recovery words — spaces or commas both work" autocomplete="off" spellcheck="false"></textarea>
+          <input id="recoveryNewPassword" type="password" placeholder="New password" autocomplete="new-password" spellcheck="false">
+          <input id="recoveryConfirmPassword" type="password" placeholder="Confirm new password" autocomplete="new-password" spellcheck="false">
+          <div id="recoveryError" class="unlock-error" role="status"></div>
+          <button class="unlock-button" type="submit">Recover wallet</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <button id="accountBtn" class="account-button" type="button" aria-label="Open account menu">
+        <span class="avatar">A1</span><span class="account-name">Account 1</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+      </button>
+      <div class="top-actions">
+        <button id="scanBtn" class="bare-icon" aria-label="Scan"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+        <button id="searchBtn" class="bare-icon" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+      </div>
+    </header>
+
+    <section class="portfolio">
+      <div id="portfolioBalance" class="portfolio-balance" class="portfolio-balance">$0.00</div>
+      <div class="portfolio-change"><span id="portfolioDelta">+$0.00</span><span id="portfolioPct" class="change-pill">+0.00%</span></div>
+      <div class="market-status"><span style="color:#9b8eff">Solana</span><span class="status-dot" id="statusDot" class="status-dot"></span><span id="marketStatus">Loading market prices…</span></div>
+    </section>
+
+    <section class="quick-actions">
+      <button data-action="deposit"><span class="action-tile"><svg viewBox="0 0 24 24"><path d="M12 4v14M7 13l5 5 5-5"/><path d="M5 20h14"/></svg></span><small>Receive</small></button>
+      <button data-action="send"><span class="action-tile"><svg viewBox="0 0 24 24"><path d="m4 11 16-7-7 16-2-7-7-2Z"/></svg></span><small>Send</small></button>
+    </section>
+
+    <button id="marketBanner" class="market-banner">
+      <span class="spark"><svg viewBox="0 0 24 24"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/></svg></span>
+      <span><strong>Live market pricing</strong><small>Prices refresh automatically</small></span>
+      <svg class="chev" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>
+    </button>
+
+    <section class="tabs">
+      <button id="tokensTab" class="active">Crypto</button><button id="nftsTab">NFTs</button>
+    </section>
+    <section id="tokenList" class="token-list"></section>
+    <section id="nftEmpty" class="empty-state" hidden><strong>No collectibles</strong><span>No collectibles yet.</span></section>
+
+    <nav class="bottom-nav">
+      <button class="active" data-nav="home"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9h-6v-6h-4v6H4v-9Z"/></svg><small>Home</small></button>
+      <button data-nav="explore"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><small>Explore</small></button>
+      <button data-nav="swap"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><small>Swap</small></button>
+      <button data-nav="activity"><svg viewBox="0 0 24 24"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg><small>Activity</small></button>
+      <button data-nav="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2.1-.7a7 7 0 0 0-.7-1.7l1-2-2.1-2.1-2 1a7 7 0 0 0-1.7-.7L10.5 2h-3l-.7 2.1a7 7 0 0 0-1.7.7l-2-1L1 5.9l1 2a7 7 0 0 0-.7 1.7L0 10.5v3l2.1.7a7 7 0 0 0 .7 1.7l-1 2L3.9 20l2-1a7 7 0 0 0 1.7.7l.9 2.3h3l.7-2.1a7 7 0 0 0 1.7-.7l2 1 2.1-2.1-1-2a7 7 0 0 0 .7-1.7L19 13.5Z" transform="translate(2.5 0) scale(.8)"/></svg><small>Settings</small></button>
+    </nav>
+  </main>
+
+  <div id="sheetOverlay" class="overlay" hidden><section class="sheet" role="dialog"><header class="sheet-head"><button id="sheetBack" class="sheet-icon">‹</button><h2 id="sheetTitle"></h2><button id="sheetClose" class="sheet-icon">×</button></header><div id="sheetBody" class="sheet-body"></div></section></div>
+  <script src="ripemd160.js"></script>
+  <script src="ltc-wallet.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
